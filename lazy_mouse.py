@@ -10,7 +10,7 @@ CONFIG_FILE = "hotkey_config.json"
 def save_config(hotkey, pos):
     with open(CONFIG_FILE, "w") as f:
         json.dump({"hotkey": hotkey, "pos": pos}, f)
-    print(f"[✅] Đã lưu hotkey '{hotkey}' với tọa độ {pos}")
+    print(f"Saved hotkey '{hotkey}' with coordinates {pos}")
 
 def load_config():
     if os.path.exists(CONFIG_FILE):
@@ -18,15 +18,16 @@ def load_config():
             return json.load(f)
     return None
 
+
 def select_position_by_click():
-    print("\n👉 Di chuột đến vùng cần chọn rồi **click chuột trái** để chọn tọa độ.")
+    print("\nMove your mouse to the desired position and click to select coordinates.")
     pos = None
 
     def on_click(x, y, button, pressed):
         nonlocal pos
         if pressed and str(button) == 'Button.left':
             pos = (x, y)
-            print(f"[📍] Vị trí đã chọn: {pos}")
+            print(f"[📍] Location selected: {pos}")
             return False  # stop listener
 
     with mouse.Listener(on_click=on_click) as listener:
@@ -34,18 +35,19 @@ def select_position_by_click():
 
     return pos
 
+# bug not working if user combined hot-keys e.g: ctrl + alt + q, only single key works
 def register_hotkey():
-    print("\n👉 Nhập phím tắt muốn dùng (ví dụ: alt+a, ctrl+shift+x, zx):")
+    print("\n Enter hot-key you want use (e.g: q, u, a, n):")
     hotkey = input("Hotkey: ").lower().strip()
     return hotkey
 
 def main():
-    print("=== 🖱️ Gán phím tắt cho click chuột (hotkey fix) ===")
+    print("=== lazy mouse program ===")
 
     config = load_config()
     if config:
-        print(f"[⚙️] Cấu hình sẵn có: Hotkey = {config['hotkey']}, Tọa độ = {tuple(config['pos'])}")
-        choice = input("Bạn có muốn chọn lại vị trí/phím mới không? (y/n): ").lower()
+        print(f" Previous: Hotkey = {config['hotkey']}, coordinates = {tuple(config['pos'])}")
+        choice = input("Do you want choose again with new position and new hot key? (y/n): ").lower()
         if choice == 'n':
             hotkey = config["hotkey"]
             pos = tuple(config["pos"])
@@ -58,14 +60,13 @@ def main():
         hotkey = register_hotkey()
         save_config(hotkey, pos)
 
-    print(f"\n🚀 Khi bạn nhấn '{hotkey}', chương trình sẽ click vào vị trí {pos}.")
-    print("Nhấn ESC để thoát.\n")
+    print(f"\n🚀 When you press '{hotkey}', program will be move your mouse to {pos} and click at there.")
+    print(" [🤷‍♂️] If you bored with my program u can press ESC to out.\n")
 
-    # ✅ Dùng add_hotkey để hỗ trợ tổ hợp phím
     keyboard.add_hotkey(hotkey, lambda: pyautogui.click(pos[0], pos[1]))
     keyboard.wait('esc')
 
-    print("[🛑] Đã thoát chương trình.")
+    print("[🫡] See u later my son.")
 
 if __name__ == "__main__":
     main()
